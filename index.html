@@ -1,461 +1,551 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cloud Value Guardrail</title>
-  <style>
-    :root {
-      color-scheme: light;
-    }
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #f5f7fa;
-      color: #1f2933;
-      line-height: 1.6;
-    }
-    header {
-      padding: 3rem 1rem 2rem;
-      background: linear-gradient(160deg, #1f6feb 0%, #154c79 100%);
-      color: #fff;
-      text-align: center;
-    }
-    header h1 {
-      margin: 0 auto 1rem;
-      max-width: 750px;
-      font-size: clamp(1.9rem, 3vw, 2.6rem);
-      line-height: 1.3;
-    }
-    header p {
-      margin: 0 auto;
-      max-width: 780px;
-      font-size: 1rem;
-    }
-    main {
-      max-width: 850px;
-      margin: 0 auto;
-      padding: 0 1rem 3rem;
-    }
-    .card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 2rem;
-      margin-top: -3rem;
-      box-shadow: 0 20px 45px rgba(15, 36, 64, 0.12);
-    }
-    .card h2 {
-      margin-top: 0;
-      font-size: 1.35rem;
-      margin-bottom: 1.2rem;
-      color: #102a43;
-    }
-    fieldset {
-      border: none;
-      padding: 0;
-      margin: 0 0 2rem;
-    }
-    fieldset + fieldset {
-      border-top: 1px solid #e4e7eb;
-      padding-top: 2rem;
-    }
-    legend {
-      font-weight: 600;
-      margin-bottom: 0.75rem;
-      font-size: 1.05rem;
-      color: #102a43;
-    }
-    .helper {
-      font-size: 0.95rem;
-      color: #52606d;
-      margin-bottom: 0.75rem;
-    }
-    .option-group {
-      display: grid;
-      gap: 0.6rem;
-    }
-    label.option {
-      display: flex;
-      gap: 0.75rem;
-      align-items: flex-start;
-      background: #f7f9fc;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 0.75rem 1rem;
-      transition: border-color 0.2s ease, background 0.2s ease;
-      cursor: pointer;
-    }
-    label.option:hover {
-      border-color: #94a4b8;
-    }
-    label.option input[type="radio"] {
-      margin-top: 0.2rem;
-    }
-    label.option span {
-      flex: 1;
-    }
-    .subheading {
-      font-weight: 600;
-      color: #243b53;
-      margin-bottom: 1rem;
-      margin-top: 2rem;
-      font-size: 1rem;
-    }
-    .error-message {
-      display: none;
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      padding: 0.9rem 1rem;
-      margin-bottom: 1.5rem;
-    }
-    .primary-button {
-      background: #1f6feb;
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 0.85rem 1.8rem;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.2s ease;
-      width: 100%;
-    }
-    .primary-button:hover,
-    .primary-button:focus {
-      background: #195cb8;
-      transform: translateY(-1px);
-    }
-    .result {
-      margin-top: 3rem;
-      background: #fff;
-      border-radius: 12px;
-      padding: 2.2rem;
-      box-shadow: 0 15px 35px rgba(15, 36, 64, 0.08);
-      display: none;
-    }
-    .result h2 {
-      margin-top: 0;
-      margin-bottom: 0.5rem;
-      font-size: 1.6rem;
-      color: #102a43;
-    }
-    .env-note {
-      font-size: 0.95rem;
-      color: #52606d;
-      margin-bottom: 1.5rem;
-    }
-    .result h3 {
-      font-size: 1.3rem;
-      color: #102a43;
-      margin-top: 1.5rem;
-      margin-bottom: 1rem;
-    }
-    .result p {
-      margin-bottom: 1.1rem;
-      color: #243b53;
-    }
-    .benchmark-reminder {
-      font-size: 0.9rem;
-      color: #627d98;
-      font-style: italic;
-      margin-top: 0.5rem;
-      margin-bottom: 1.5rem;
-    }
-    .cta-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.5rem;
-    }
-    .cta-buttons a,
-    .cta-buttons button {
-      flex: 1 1 220px;
-      text-align: center;
-      padding: 0.85rem 1rem;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 1rem;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .cta-primary {
-      background: #1f6feb;
-      color: #fff;
-      border: none;
-    }
-    .cta-secondary {
-      background: #e4e7eb;
-      color: #102a43;
-      border: none;
-    }
-    footer {
-      margin: 3rem auto 2rem;
-      max-width: 850px;
-      padding: 0 1rem;
-      font-size: 0.85rem;
-      color: #52606d;
-      text-align: center;
-    }
-    @media (max-width: 640px) {
-      header {
-        padding: 2.5rem 1.2rem 1.5rem;
-      }
-      .card {
-        padding: 1.5rem;
-        margin-top: -2.5rem;
-      }
-      .result {
-        padding: 1.6rem;
-      }
-      .cta-buttons {
-        flex-direction: column;
-      }
-    }
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
   </style>
 </head>
 <body>
-  <header>
-    <h1>Cloud Value Guardrail: see your potential value at risk in under two minutes</h1>
-    <p>Most organisations know they should modernise. The hard part is deciding how fast to move away from traditional data centres and how much governance to put around cloud. This tool gives you a quick, benchmark based view of how much value you may be leaving on the table over the next three years if you stay on your current path. Answer a few questions about your environment and governance, and you will see a range for your potential value at risk, plus a suggested next step.</p>
-  </header>
-  <main>
-    <section class="card" aria-labelledby="form-heading">
-      <h2 id="form-heading">Tell us a bit about your environment</h2>
-      <div id="error" class="error-message" role="alert">Please answer all questions to see your result.</div>
-      <form id="guardrailForm">
-        <fieldset>
-          <legend>Where do your core systems primarily run today?</legend>
-          <p class="helper">Choose the option that best describes your current hosting model.</p>
-          <div class="option-group">
-            <label class="option"><input type="radio" name="environment" value="dc" /> <span>Mostly in our own or hosted data centres</span></label>
-            <label class="option"><input type="radio" name="environment" value="mixed" /> <span>Roughly split between data centre and public cloud</span></label>
-            <label class="option"><input type="radio" name="environment" value="cloud" /> <span>Mostly on public cloud platforms</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>What is your approximate annual run cost for infrastructure and core platforms?</legend>
-          <p class="helper">Include data centre, hosting, and cloud platform spend. A broad estimate is enough.</p>
-          <div class="option-group">
-            <label class="option"><input type="radio" name="runCost" value="150000" /> <span>Under $250k per year</span></label>
-            <label class="option"><input type="radio" name="runCost" value="625000" /> <span>$250k to $1m per year</span></label>
-            <label class="option"><input type="radio" name="runCost" value="2000000" /> <span>$1m to $3m per year</span></label>
-            <label class="option"><input type="radio" name="runCost" value="4000000" /> <span>$3m to $5m per year</span></label>
-            <label class="option"><input type="radio" name="runCost" value="7000000" /> <span>More than $5m per year</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Governance and delivery</legend>
-          <div class="option-group">
-            <div>
-              <p class="subheading">How clear is your view of infrastructure and cloud costs today?</p>
-              <label class="option"><input type="radio" name="costClarity" value="1" /> <span>We rarely have a clear, up to date view of total costs</span></label>
-              <label class="option"><input type="radio" name="costClarity" value="2" /> <span>We review costs a few times a year but there are gaps</span></label>
-              <label class="option"><input type="radio" name="costClarity" value="3" /> <span>We track and optimise infra and cloud costs regularly</span></label>
-            </div>
-            <div>
-              <p class="subheading">How often do major infrastructure or platform projects hit their targets?</p>
-              <label class="option"><input type="radio" name="projectDelivery" value="1" /> <span>Most projects overrun on time or budget</span></label>
-              <label class="option"><input type="radio" name="projectDelivery" value="2" /> <span>Some projects overrun, some land on target</span></label>
-              <label class="option"><input type="radio" name="projectDelivery" value="3" /> <span>Most projects land close to agreed scope, budget and timing</span></label>
-            </div>
-            <div>
-              <p class="subheading">How structured is your practice for optimising cloud and infrastructure spend?</p>
-              <label class="option"><input type="radio" name="finOps" value="1" /> <span>We have no formal FinOps or optimisation practice</span></label>
-              <label class="option"><input type="radio" name="finOps" value="2" /> <span>We do some optimisation, but it is mostly ad hoc</span></label>
-              <label class="option"><input type="radio" name="finOps" value="3" /> <span>We have defined roles and regular practice for optimisation</span></label>
-            </div>
-            <div>
-              <p class="subheading">How would you describe your security and compliance posture for infra and cloud?</p>
-              <label class="option"><input type="radio" name="security" value="1" /> <span>Security and compliance feel fragmented across systems</span></label>
-              <label class="option"><input type="radio" name="security" value="2" /> <span>We meet basic requirements but struggle with consistency</span></label>
-              <label class="option"><input type="radio" name="security" value="3" /> <span>We manage security and compliance in a coordinated way</span></label>
-            </div>
-          </div>
-        </fieldset>
-
-        <button type="submit" class="primary-button">See your result</button>
-      </form>
-    </section>
-
-    <section id="result" class="result" aria-live="polite">
-      <h2>Your cloud value guardrail, based on organisations like yours</h2>
-      <p class="env-note" id="environmentNote" aria-live="polite"></p>
-      <h3 id="profileHeadline"></h3>
-      <p id="profileBody1"></p>
-      <p id="profileBody2"></p>
-      <p class="benchmark-reminder" id="benchmarkReminder"></p>
-      <p id="ctaParagraph"></p>
-      <div class="cta-buttons">
-        <button type="button" class="cta-primary" id="bookButton">Book a free 60 minute BVA briefing</button>
-        <a id="emailLink" class="cta-secondary" href="#">Email me this summary</a>
-      </div>
-    </section>
-  </main>
-  <footer>
-    This tool uses public benchmarks from independent research and major cloud providers. Results are directional, not a substitute for a full Business Value Assessment based on your actual workloads.
-  </footer>
-
-  <script>
-    (function () {
-      const form = document.getElementById('guardrailForm');
-      const errorMessage = document.getElementById('error');
-      const resultSection = document.getElementById('result');
-      const environmentNote = document.getElementById('environmentNote');
-      const profileHeadline = document.getElementById('profileHeadline');
-      const profileBody1 = document.getElementById('profileBody1');
-      const profileBody2 = document.getElementById('profileBody2');
-      const benchmarkReminder = document.getElementById('benchmarkReminder');
-      const ctaParagraph = document.getElementById('ctaParagraph');
-      const bookButton = document.getElementById('bookButton');
-      const emailLink = document.getElementById('emailLink');
-
-      const environmentDescriptions = {
-        dc: 'Current environment: Mostly in our own or hosted data centres.',
-        mixed: 'Current environment: Roughly split between data centre and public cloud.',
-        cloud: 'Current environment: Mostly on public cloud platforms.'
-      };
-
-      const profileContent = {
-        strong: {
-          headline: 'You are ahead of many peers, but there is still value on the table',
-          body1: (gapLowText, gapHighText) => `Your answers suggest you have relatively strong governance and delivery discipline compared to similar organisations. Based on public benchmarks for organisations of your scale, companies in this group typically reduce total run cost by around 15 to 20 percent when they modernise and optimise, and the best performers reach savings closer to 30 to 40 percent over three years. At your estimated run rate, that means you may still have between ${gapLowText} and ${gapHighText} in additional value on the table if you move further towards a governed, cloud first model.`,
-          body2: 'Beyond cost, high performing organisations in this group usually see faster delivery of new services, shorter recovery times, and more consistent security controls. Those gains are not fully priced into this quick view, but they are often what unlocks new revenue and innovation capacity.',
-          reminder: 'These figures are based on public benchmarks and are meant to show orders of magnitude, not a final business case.',
-          cta: 'If you want to turn this benchmark view into a decision ready plan, a Business Value Assessment will model your specific workloads, contracts and risk profile. In a 60 minute briefing, Cortex walks your team through a tailored view of your current path and two or three alternative scenarios, with quantified impact for cost, resilience and delivery.'
-        },
-        developing: {
-          headline: 'You are capturing some value, but a significant amount remains at risk',
-          body1: (gapLowText, gapHighText) => `Your profile matches organisations that have started to modernise and have some governance in place, but still operate with a mix of data centre and cloud and a patchy view of costs. Benchmarks show that organisations in this position usually capture part of the potential savings, but still leave roughly ${gapLowText} to ${gapHighText} in value at risk over three years through duplicated platforms, overruns, and missed optimisation.`,
-          body2: 'In practical terms, that value shows up as higher than necessary run costs, slower delivery of new services, and resilience that lags behind what is possible with well governed cloud platforms. It also increases the effort required to demonstrate value to financial stakeholders, because the picture is fragmented across data centre and cloud.',
-          reminder: 'These results are driven by public benchmarks for organisations of a similar size and profile. They are intended to guide discussion and highlight order of magnitude, not to replace a detailed analysis of your environment.',
-          cta: 'A Business Value Assessment helps you decide how far to go and how fast. Cortex will map your current mix of data centre and cloud against a small number of modernisation and optimisation paths, quantify the likely impact of each, and give you a financial guardrail for the next three to five years. The first step is a 60 minute briefing to see whether a BVA is a fit for your organisation.'
-        },
-        at_risk: {
-          headline: 'You are carrying more cost and risk than you need to',
-          body1: (gapLowText, gapHighText) => `Your answers are similar to organisations that are still heavily data centre based or have moved to cloud without strong governance. In this pattern, independent research shows that major infrastructure and cloud projects often run up to 45 percent over budget, and at least a quarter of steady state spend is effectively wasted on underused or poorly managed capacity. At your approximate scale, that translates into an estimated ${gapLowText} to ${gapHighText} of value at risk over the next three years if you continue on the current path.`,
-          body2: 'That value at risk is not only about cost. It also reflects higher downtime exposure, slower delivery of new services, and more pressure on internal teams who are trying to keep ageing platforms running while supporting new demands. These effects are exactly the kind of hidden drag that senior leaders and boards worry about when they look at technology investment.',
-          reminder: 'This is a benchmark based view that combines public research on cloud TCO, project overruns and waste. It is designed to show the scale of the issue and help you decide whether a deeper assessment is worth your time.',
-          cta: 'A Business Value Assessment gives you a structured way to address that risk. Cortex will compare a “stay the course” path with modernised and governed options, using your workloads, contracts and risk appetite. The output is a set of scenarios you can take into budget and board discussions with confidence. The quickest way to start is a free 60 minute briefing on what a BVA would look like for your organisation.'
-        }
-      };
-
-      function formatCurrency(value) {
-        const rounded = Math.round(value / 10000) * 10000;
-        if (rounded >= 1000000) {
-          const millions = rounded / 1000000;
-          return `$${millions.toFixed(1)}M`;
-        }
-        return `$${rounded.toLocaleString()}`;
-      }
-
-      function computeResult(values) {
-        const annualRunRate = Number(values.runCost);
-        const baseline3y = annualRunRate * 3;
-
-        const bestSavingsLow = 0.30;
-        const bestSavingsHigh = 0.40;
-        const realSavingsLow = 0.15;
-        const realSavingsHigh = 0.20;
-        const failureOverrunLow = 0.25;
-        const failureOverrunHigh = 0.45;
-
-        const bestCostLow = baseline3y * (1 - bestSavingsHigh);
-        const bestCostHigh = baseline3y * (1 - bestSavingsLow);
-        const realCostLow = baseline3y * (1 - realSavingsHigh);
-        const realCostHigh = baseline3y * (1 - realSavingsLow);
-        const failureCostLow = baseline3y * (1 + failureOverrunLow);
-        const failureCostHigh = baseline3y * (1 + failureOverrunHigh);
-
-        const govScore = Number(values.costClarity) + Number(values.projectDelivery) + Number(values.finOps) + Number(values.security);
-        let profile;
-        if (govScore >= 11) {
-          profile = 'strong';
-        } else if (govScore >= 8) {
-          profile = 'developing';
-        } else {
-          profile = 'at_risk';
-        }
-
-        let threeYearGapLow;
-        let threeYearGapHigh;
-        if (profile === 'at_risk') {
-          const gapFailureToBestLow = failureCostLow - bestCostHigh;
-          const gapFailureToBestHigh = failureCostHigh - bestCostLow;
-          threeYearGapLow = gapFailureToBestLow;
-          threeYearGapHigh = gapFailureToBestHigh;
-        } else {
-          const gapRealToBestLow = realCostLow - bestCostHigh;
-          const gapRealToBestHigh = realCostHigh - bestCostLow;
-          threeYearGapLow = gapRealToBestLow;
-          threeYearGapHigh = gapRealToBestHigh;
-        }
-
-        return {
-          profile,
-          gapLowText: formatCurrency(threeYearGapLow),
-          gapHighText: formatCurrency(threeYearGapHigh)
-        };
-      }
-
-      function updateResult(values, resultData) {
-        environmentNote.textContent = environmentDescriptions[values.environment] || '';
-        const content = profileContent[resultData.profile];
-        profileHeadline.textContent = content.headline;
-        profileBody1.textContent = content.body1(resultData.gapLowText, resultData.gapHighText);
-        profileBody2.textContent = content.body2;
-        benchmarkReminder.textContent = content.reminder;
-        ctaParagraph.textContent = content.cta;
-
-        const summaryLines = [
-          'Cloud Value Guardrail summary',
-          '',
-          `Environment response: ${environmentDescriptions[values.environment].replace('Current environment: ', '')}`,
-          `Annual run rate band: ${formatCurrency(Number(values.runCost))} per year baseline estimate`,
-          `Three year value at risk range: ${resultData.gapLowText} to ${resultData.gapHighText}`,
-          '',
-          'Book a Business Value Assessment briefing to see a tailored view for your organisation.'
-        ];
-        emailLink.href = `mailto:?subject=${encodeURIComponent('Cloud Value Guardrail summary')}&body=${encodeURIComponent(summaryLines.join('\n'))}`;
-      }
-
-      bookButton.addEventListener('click', function () {
-        alert('Booking flow to be implemented by Cortex.');
-      });
-
-      form.addEventListener('submit', function (event) {
-        event.preventDefault();
-        const formData = new FormData(form);
-        const values = {
-          environment: formData.get('environment'),
-          runCost: formData.get('runCost'),
-          costClarity: formData.get('costClarity'),
-          projectDelivery: formData.get('projectDelivery'),
-          finOps: formData.get('finOps'),
-          security: formData.get('security')
-        };
-
-        const hasMissing = Object.values(values).some((value) => !value);
-        if (hasMissing) {
-          errorMessage.style.display = 'block';
-          resultSection.style.display = 'none';
-          return;
-        }
-        errorMessage.style.display = 'none';
-
-        const resultData = computeResult(values);
-        updateResult(values, resultData);
-
-        resultSection.style.display = 'block';
-        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    })();
-  </script>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Cloud Value Guardrail&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--bg: #f5f7fb;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--card-bg: #ffffff;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--primary: #304ffe;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--primary-dark: #1a35c7;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--text-main: #1b1f33;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--text-muted: #5f6473;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--border: #dde1f0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--error: #c62828;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>* {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box-sizing: border-box;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>body {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text-main);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1.5;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.page {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>max-width: 900px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0 auto;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 24px 16px 40px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>header {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 24px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>h1 {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1.9rem;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0 0 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>p {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0 0 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.muted {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.85rem;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text-muted);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--card-bg);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 20px 18px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card h2 {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1.4rem;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.section-title {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1.05rem;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 12px 0 6px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.helper {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.9rem;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text-muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.radio-group {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.radio-option {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: flex-start;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 4px 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.95rem;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.radio-option input {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 3px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.divider {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>height: 1px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 10px 0 16px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.button-row {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>button,</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-link {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 20px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.95rem;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 500;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-decoration: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-align: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: inline-block;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-primary {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--primary);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: #ffffff;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-primary:hover {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--primary-dark);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-secondary {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: #ffffff;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--primary);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--primary);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>#error-message {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: #ffebee;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--error);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid #ffcdd2;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.9rem;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>#result-card {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>#result-card h2 {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>#result-subheading {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1.1rem;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>#result-benchmark {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.85rem;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text-muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>#result-cta {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>@media (min-width: 640px) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>.page {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>padding: 32px 16px 48px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1">&lt;div class="page"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;header&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h1&gt;Cloud Value Guardrail: see your potential value at risk in under two minutes&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>Most organizations know they should modernize. The hard part is deciding how fast to move away from traditional</p>
+<p class="p1"><span class="Apple-converted-space">      </span>data centers and how much governance to put around cloud. This tool gives you a quick, benchmark-based view of how</p>
+<p class="p1"><span class="Apple-converted-space">      </span>much value you may be leaving on the table over the next three years if you stay on your current path. Answer a few</p>
+<p class="p1"><span class="Apple-converted-space">      </span>questions about your environment and governance, and you will see a range for your potential value at risk, plus a</p>
+<p class="p1"><span class="Apple-converted-space">      </span>suggested next step.</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Tell us a bit about your environment&lt;/h2&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="error-message"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Question 1 --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="section"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="section-title"&gt;Where do your core systems primarily run today?&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="helper"&gt;Choose the option that best describes your current hosting model.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="radio-group" id="env-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="radio" name="environment" value="dc"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;Mostly in our own or hosted data centers&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="radio" name="environment" value="mixed"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;Roughly split between data center and public cloud&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="radio" name="environment" value="cloud"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;Mostly on public cloud platforms&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="divider"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Question 2 --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="section"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="section-title"&gt;What is your approximate annual run cost for infrastructure and core platforms?&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="helper"&gt;Include data center, hosting, and cloud platform spend. A broad estimate is enough.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="radio-group" id="spend-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="radio" name="spend" value="150000"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;Under $250k per year&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="radio" name="spend" value="625000"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;$250k to $1m per year&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="radio" name="spend" value="2000000"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;$1m to $3m per year&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="radio" name="spend" value="4000000"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;$3m to $5m per year&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="radio" name="spend" value="7000000"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;More than $5m per year&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="divider"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Governance --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="section"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="section-title"&gt;Governance and delivery&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="section"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="helper"&gt;How clear is your view of infrastructure and cloud costs today?&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="radio-group" id="gov-q1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov1" value="1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;We rarely have a clear, up-to-date view of total costs&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov1" value="2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;We review costs a few times a year but there are gaps&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov1" value="3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;We track and optimize infrastructure and cloud costs regularly&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="section"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="helper"&gt;How often do major infrastructure or platform projects hit their targets?&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="radio-group" id="gov-q2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov2" value="1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;Most projects overrun on time or budget&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov2" value="2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;Some projects overrun, some land on target&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov2" value="3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;Most projects land close to agreed scope, budget, and timing&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="section"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="helper"&gt;How structured is your practice for optimizing cloud and infrastructure spend?&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="radio-group" id="gov-q3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov3" value="1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;We have no formal FinOps or optimization practice&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov3" value="2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;We do some optimization, but it is mostly ad hoc&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov3" value="3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;We have defined roles and regular practice for optimization&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="section"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="helper"&gt;How would you describe your security and compliance posture for infrastructure and cloud?&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="radio-group" id="gov-q4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov4" value="1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;Security and compliance feel fragmented across systems&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov4" value="2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;We meet basic requirements but struggle with consistency&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="radio-option"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="radio" name="gov4" value="3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;We manage security and compliance in a coordinated way&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="button-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-primary" id="see-result-btn"&gt;See your result&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;p class="muted" style="margin-top:10px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>This tool uses public benchmarks from independent research and major cloud providers. Results are directional, not a substitute for a full Business Value Assessment based on your actual workloads.</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="card" id="result-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Your cloud value guardrail, based on organizations like yours&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h3 id="result-subheading"&gt;&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;p id="result-body-main"&gt;&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;p id="result-body-secondary"&gt;&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;p id="result-benchmark" class="muted"&gt;&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;p id="result-cta"&gt;&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="button-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;a href="#" class="btn-link btn-primary" id="book-briefing-btn"&gt;Book a free 60 minute BVA briefing&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;a href="mailto:?subject=Cloud%20Value%20Guardrail%20summary" class="btn-link btn-secondary"&gt;Email me this summary&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Calculation spec:</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// - Map spend band to annualRunRate</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// - baseline3y = annualRunRate * 3</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// - Governance score 4 to 12 maps to profile: strong, developing, at_risk</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// - Apply benchmark percentages to compute three year value gap between scenarios</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function formatCurrency(value) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const rounded = Math.round(value / 10000) * 10000;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (rounded &gt;= 1000000) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const millions = rounded / 1000000;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return '$' + millions.toFixed(1) + 'M';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return '$' + rounded.toLocaleString();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function getCheckedValue(name) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const el = document.querySelector('input[name="' + name + '"]:checked');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return el ? el.value : null;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function showError(message) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const errorBox = document.getElementById('error-message');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>errorBox.textContent = message;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>errorBox.style.display = 'block';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function clearError() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const errorBox = document.getElementById('error-message');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>errorBox.textContent = '';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>errorBox.style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('see-result-btn').addEventListener('click', function () {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>clearError();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const env = getCheckedValue('environment');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const spendVal = getCheckedValue('spend');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const gov1 = parseInt(getCheckedValue('gov1') || '0', 10);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const gov2 = parseInt(getCheckedValue('gov2') || '0', 10);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const gov3 = parseInt(getCheckedValue('gov3') || '0', 10);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const gov4 = parseInt(getCheckedValue('gov4') || '0', 10);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!env || !spendVal || !gov1 || !gov2 || !gov3 || !gov4) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>showError('Please answer all questions to see your result.');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const annualRunRate = parseInt(spendVal, 10);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const baseline3y = annualRunRate * 3;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const govScore = gov1 + gov2 + gov3 + gov4;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let profile;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (govScore &gt;= 11) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>profile = 'strong';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else if (govScore &gt;= 8) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>profile = 'developing';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>profile = 'at_risk';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Benchmarks</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const bestSavingsLow = 0.30;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const bestSavingsHigh = 0.40;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const realSavingsLow = 0.15;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const realSavingsHigh = 0.20;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const failureOverrunLow = 0.25;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const failureOverrunHigh = 0.45;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const bestCostLow = baseline3y * (1 - bestSavingsHigh);<span class="Apple-converted-space">  </span>// 40 percent saving</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const bestCostHigh = baseline3y * (1 - bestSavingsLow);<span class="Apple-converted-space">  </span>// 30 percent saving</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const realCostLow = baseline3y * (1 - realSavingsHigh);<span class="Apple-converted-space">  </span>// 20 percent saving</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const realCostHigh = baseline3y * (1 - realSavingsLow);<span class="Apple-converted-space">  </span>// 15 percent saving</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const failureCostLow = baseline3y * (1 + failureOverrunLow); <span class="Apple-converted-space">  </span>// +25 percent</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const failureCostHigh = baseline3y * (1 + failureOverrunHigh); // +45 percent</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let threeYearGapLow;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let threeYearGapHigh;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (profile === 'at_risk') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Current = failure, target = best</p>
+<p class="p1"><span class="Apple-converted-space">      </span>threeYearGapLow = failureCostLow - bestCostHigh;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>threeYearGapHigh = failureCostHigh - bestCostLow;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Current = realistic, target = best</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const gapRealToBestLow = realCostLow - bestCostHigh;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const gapRealToBestHigh = realCostHigh - bestCostLow;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>threeYearGapLow = gapRealToBestLow;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>threeYearGapHigh = gapRealToBestHigh;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const gapLowText = formatCurrency(threeYearGapLow);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const gapHighText = formatCurrency(threeYearGapHigh);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const subheadingEl = document.getElementById('result-subheading');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const bodyMainEl = document.getElementById('result-body-main');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const bodySecondaryEl = document.getElementById('result-body-secondary');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const benchmarkEl = document.getElementById('result-benchmark');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const ctaEl = document.getElementById('result-cta');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let envPhrase = 'organizations of your scale';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (env === 'dc') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>envPhrase = 'data center heavy organizations of your scale';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else if (env === 'mixed') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>envPhrase = 'organizations running both data center and cloud at your scale';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else if (env === 'cloud') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>envPhrase = 'organizations that are mostly on public cloud at your scale';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (profile === 'strong') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>subheadingEl.textContent = 'You are ahead of many peers, but there is still value on the table';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>bodyMainEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'Your answers suggest you have relatively strong governance and delivery discipline compared to similar organizations. ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'Based on public benchmarks for ' + envPhrase + ', companies in this group typically reduce total run cost by around 15 to 20 percent when they modernize and optimize, ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'and the best performers reach savings closer to 30 to 40 percent over three years. At your estimated run rate, that means you may still have between ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>gapLowText + ' and ' + gapHighText + ' in additional value on the table if you move further toward a governed, cloud first model.';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>bodySecondaryEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'Beyond cost, high performing organizations in this group usually see faster delivery of new services, shorter recovery times, and more consistent security controls. ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'Those gains are not fully priced into this quick view, but they are often what unlock new revenue and innovation capacity.';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>benchmarkEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'These figures are based on public benchmarks and are meant to show orders of magnitude, not a final business case.';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctaEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'If you want to turn this benchmark view into a decision ready plan, a Business Value Assessment will model your specific workloads, contracts, and risk profile. ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'In a 60 minute briefing, Cortex walks your team through a tailored view of your current path and two or three alternative scenarios, with quantified impact for cost, resilience, and delivery.';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else if (profile === 'developing') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>subheadingEl.textContent = 'You are capturing some value, but a significant amount remains at risk';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>bodyMainEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'Your profile matches organizations that have started to modernize and have some governance in place, but still operate with a mix of data center and cloud and a patchy view of costs. ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'Benchmarks show that organizations in this position usually capture part of the potential savings, but still leave roughly ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>gapLowText + ' to ' + gapHighText + ' in value at risk over three years through duplicated platforms, overruns, and missed optimization.';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>bodySecondaryEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'In practical terms, that value shows up as higher than necessary run costs, slower delivery of new services, and resilience that lags behind what is possible with well governed cloud platforms. ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'It also increases the effort required to demonstrate value to financial stakeholders, because the picture is fragmented across data center and cloud.';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>benchmarkEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'These results are driven by public benchmarks for organizations of a similar size and profile. They are intended to guide discussion and highlight order of magnitude, not to replace a detailed analysis of your environment.';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctaEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'A Business Value Assessment helps you decide how far to go and how fast. Cortex will map your current mix of data center and cloud against a small number of modernization and optimization paths, ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'quantify the likely impact of each, and give you a financial guardrail for the next three to five years. The first step is a 60 minute briefing to see whether a BVA is a fit for your organization.';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>subheadingEl.textContent = 'You are carrying more cost and risk than you need to';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>bodyMainEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'Your answers are similar to organizations that are still heavily data center based or have moved to cloud without strong governance. ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'In this pattern, independent research shows that major infrastructure and cloud projects often run up to 45 percent over budget, and at least a quarter of steady state spend is effectively wasted on underused or poorly managed capacity. ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'At your approximate scale, that translates into an estimated ' + gapLowText + ' to ' + gapHighText +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>' of value at risk over the next three years if you continue on the current path.';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>bodySecondaryEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'That value at risk is not only about cost. It also reflects higher downtime exposure, slower delivery of new services, and more pressure on internal teams who are trying to keep aging platforms running while supporting new demands. ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'These effects are exactly the kind of hidden drag that senior leaders and boards worry about when they look at technology investment.';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>benchmarkEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'This is a benchmark based view that combines public research on cloud TCO, project overruns, and waste. It is designed to show the scale of the issue and help you decide whether a deeper assessment is worth your time.';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctaEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'A Business Value Assessment gives you a structured way to address that risk. Cortex will compare a “stay the course” path with modernized and governed options, using your workloads, contracts, and risk appetite. ' +</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'The output is a set of scenarios you can take into budget and board discussions with confidence. The quickest way to start is a free 60 minute briefing on what a BVA would look like for your organization.';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const resultCard = document.getElementById('result-card');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>resultCard.style.display = 'block';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>resultCard.scrollIntoView({ behavior: 'smooth' });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('book-briefing-btn').addEventListener('click', function (e) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>alert('Booking flow to be implemented by Cortex.');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
 </body>
 </html>
